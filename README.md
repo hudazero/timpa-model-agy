@@ -1,5 +1,3 @@
-<img src="assets/logo.png" alt="Logo Gateway Timpa Model AGY" width="96">
-
 # Gateway Timpa Model AGY
 
 Plugin Antigravity untuk mengganti model bawaan Google dengan model dari penyedia pilihan Anda. Modelnya muncul di menu model dan bisa dipakai Orchestrator. Semua diatur dari halaman plugin di dalam Antigravity.
@@ -200,3 +198,7 @@ agy plugin install .
 ```
 
 Nama internal `model-sendiri` jangan diganti, karena setelan pengguna lama disimpan dengan nama itu.
+
+## Lisensi
+
+[MIT](LICENSE). Bebas dipakai, diubah, dan dibagikan, asalkan pemberitahuan hak cipta dan lisensinya tetap disertakan.

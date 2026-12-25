@@ -3,5 +3,22 @@
   "version": "0.4.0",
   "displayName": "Gateway Timpa Model AGY",
   "description": "Tambahkan model dari penyedia pilihan Anda (paket ChatGPT, OpenAI, Anthropic, OpenRouter, Ollama, dan lainnya) ke menu model dan Orchestrator Antigravity.",
-  "logo": "assets/logo.png"
+  "logo": "assets/logo.png",
+  "author": {
+    "name": "hudazero",
+    "url": "https://github.com/hudazero"
+  },
+  "homepage": "https://github.com/hudazero/timpa-model-agy#readme",
+  "repository": "https://github.com/hudazero/timpa-model-agy",
+  "license": "MIT",
+  "keywords": [
+    "byom",
+    "custom-model",
+    "llm-gateway",
+    "openai",
+    "anthropic",
+    "openrouter",
+    "ollama",
+    "chatgpt"
+  ]
 }
