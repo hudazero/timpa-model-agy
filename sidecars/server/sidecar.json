@@ -1,0 +1,7 @@
+{
+  "display_name": "Server Gateway Timpa Model AGY",
+  "description": "Meneruskan permintaan Antigravity ke penyedia model Anda.",
+  "command": "node",
+  "args": ["main.mjs"],
+  "restart_policy": "always"
+}

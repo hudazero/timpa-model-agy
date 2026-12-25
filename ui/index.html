@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Gateway Timpa Model AGY</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: var(--color-background-primary, light-dark(#fff, #18191b));
+    --panel: var(--color-background-secondary, light-dark(#f5f6f7, #212225));
+    --ink: var(--color-text-primary, light-dark(#1b1c1e, #ececee));
+    --soft: var(--color-text-secondary, light-dark(#5d6168, #a2a6ad));
+    --line: var(--color-border-primary, light-dark(#dcdee2, #37393e));
+    --accent: light-dark(#2f4fd0, #8aa2ff);
+    --on-accent: light-dark(#fff, #10182b);
+    --good: light-dark(#14713d, #6fd39a);
+    --bad: light-dark(#b3261e, #ff9a92);
+    --warn: light-dark(#fff3d6, #3a2f14);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 var(--font-sans, system-ui, sans-serif); }
+  main { max-width: 820px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { font-size: 22px; line-height: 1.25; margin: 0; }
+  h2 { font-size: 16px; margin: 0; }
+  p { margin: 0; }
+  .soft { color: var(--soft); }
+  .bad { color: var(--bad); }
+  .good { color: var(--good); }
+  .small { font-size: 13px; }
+  section { margin-top: 36px; }
+  .title { display: flex; align-items: center; gap: 14px; }
+  .title img { width: 72px; height: 72px; flex: none; }
+  .head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 12px; }
+  .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .card { border: 1px solid var(--line); border-radius: 12px; }
+  .status { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; margin-top: 24px; }
+  .status.on { border-color: var(--good); }
+  .notice { background: var(--warn); border-radius: 12px; padding: 12px 16px; margin-top: 12px; }
+  .row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 14px; padding: 12px 16px; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .row .body { min-width: 0; overflow-wrap: anywhere; grid-column: 2; }
+  .row.plain .body { grid-column: 1 / 3; }
+  .row.off .body { opacity: .6; }
+  .row .result { grid-column: 1 / -1; }
+  .row .result:empty { display: none; }
+  .empty { padding: 20px 16px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 6px; }
+  .tag { background: var(--panel); border-radius: 6px; padding: 1px 8px; font-size: 12.5px; color: var(--soft); }
+  .meter { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; margin: 0 0 12px; }
+  .meter > div { height: 100%; background: var(--accent); }
+  button { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 5px 12px; cursor: pointer; white-space: nowrap; }
+  button:hover:not(:disabled) { background: var(--panel); }
+  button.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  button.main:hover:not(:disabled) { background: var(--accent); filter: brightness(1.08); }
+  button.quiet { border-color: transparent; color: var(--soft); padding: 5px 8px; }
+  button.danger { border-color: var(--bad); color: var(--bad); }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  form { background: var(--panel); border-radius: 12px; padding: 18px; margin: 0 0 12px; display: grid; gap: 14px; }
+  form .tag { background: var(--bg); }
+  form h3 { font-size: 15px; margin: 0; }
+  label { display: grid; gap: 4px; align-content: start; }
+  label.check { display: flex; gap: 8px; align-items: center; }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend { padding: 0; }
+  fieldset > div { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 4px; }
+  input:not([type=checkbox]), select, textarea { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; width: 100%; min-width: 0; }
+  textarea { min-height: 150px; font: 12.5px/1.5 var(--font-mono, ui-monospace, monospace); resize: vertical; }
+  input[type=checkbox] { accent-color: var(--accent); flex: none; }
+  input[role=switch] { appearance: none; width: 34px; height: 20px; border-radius: 10px; background: var(--soft); margin: 0; cursor: pointer; position: relative; }
+  input[role=switch]::after { content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); transition: left .15s; }
+  input[role=switch]:checked { background: var(--accent); }
+  input[role=switch]:checked::after { left: 17px; }
+  input[role=switch]:disabled { opacity: .5; cursor: default; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .with { display: flex; gap: 8px; }
+  .pick { max-height: 340px; overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+  .pick label { display: flex; gap: 10px; align-items: flex-start; padding: 8px 12px; cursor: pointer; overflow-wrap: anywhere; }
+  .pick label + label { border-top: 1px solid var(--line); }
+  .pick input { margin-top: 4px; }
+  .pick .tag { background: none; padding: 0; }
+  .pick .tags { gap: 4px 14px; margin-top: 2px; }
+  .steps { display: grid; }
+  .steps .now strong { font-weight: 600; }
+  .steps strong { font-weight: 500; }
+  .steps .past { color: var(--soft); }
+  .steps { list-style: none; padding: 6px 16px; counter-reset: langkah; gap: 0; margin-top: 24px; }
+  .steps li { counter-increment: langkah; display: grid; grid-template-columns: 26px 1fr auto; gap: 4px 12px; align-items: center; padding: 12px 0; }
+  .steps li + li { border-top: 1px solid var(--line); }
+  .steps li::before { content: counter(langkah); width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; font-size: 13px; font-weight: 600; }
+  .steps .now::before { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .steps .past::before { content: '✓'; border-color: var(--good); color: var(--good); }
+  .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
+  .choices button { background: var(--bg); padding: 9px 12px; overflow-wrap: anywhere; }
+  .choices button[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }
+  form > div:not(.actions, .pair, .choices, .pick) { display: grid; gap: 14px; }
+  .field { display: grid; gap: 4px; }
+  form summary { font-size: inherit; font-weight: 500; }
+  button.gpt { background: #000; border-color: #444; color: #fff; }
+  button.gpt:hover:not(:disabled) { background: #222; }
+  button.link { border: 0; padding: 0; color: var(--accent); text-decoration: underline; white-space: normal; text-align: start; }
+  button.link:hover:not(:disabled) { background: none; }
+  .status.wait { background: var(--warn); }
+  #toast { position: fixed; bottom: 20px; left: 50%; translate: -50% 0; max-width: calc(100% - 28px); background: var(--ink); color: var(--bg); border-radius: 8px; padding: 9px 16px; transition: opacity .2s; pointer-events: none; }
+  #toast:empty { opacity: 0; }
+  .background label { max-width: 380px; }
+  summary { cursor: pointer; font-size: 16px; font-weight: 600; }
+  details > div { display: grid; gap: 14px; margin-top: 14px; }
+  summary[hidden] + div { margin-top: 0; }
+  [hidden] { display: none !important; }
+  /* Latar gambar: lapisan tetap, jadi tidak ikut tergulir. Aktif bila assets/latar.jpg ada. */
+  .latar body { background: none; }
+  .latar { background: var(--bg); }
+  .latar body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(var(--veil), var(--veil)), var(--latar) center bottom / cover no-repeat; --veil: color-mix(in srgb, var(--bg) 50%, transparent); }
+  .latar .card:not(.wait), .latar form, .latar section:is(.background, :has(> details)), .latar .head button { background-color: color-mix(in srgb, var(--bg) 82%, transparent); }
+  .latar section:is(.background, :has(> details)) { border-radius: 12px; padding: 16px; }
+  .latar .head button.main { background-color: var(--accent); }
+  .latar :is(.title, .head, summary, .background) { text-shadow: 0 0 4px var(--bg), 0 0 8px var(--bg); }
+  .latar { --soft: color-mix(in srgb, var(--ink) 82%, transparent); }
+  @media (max-width: 640px) {
+    main { padding: 20px 14px 48px; }
+    .pair { grid-template-columns: 1fr; }
+    .status { flex-wrap: wrap; }
+    .steps li > button { grid-column: 2; justify-self: start; }
+    .row > .actions { grid-column: 2; }
+    .row.plain > .actions { grid-column: 1 / -1; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<!--latar-->
+</head>
+<body>
+<template id="logo"><!--logo--></template>
+<main id="app"><p class="soft">Memuat…</p></main>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+
+// ---------- Hubungan dengan Antigravity (MCP Apps) ----------
+let nextId = 1;
+const waiting = new Map();
+const post = (message) => parent.postMessage({ jsonrpc: '2.0', ...message }, '*');
+const request = (method, params) => new Promise((resolve, reject) => {
+  const id = nextId++;
+  waiting.set(id, { resolve, reject });
+  post({ id, method, params });
+});
+function applyTheme(context) {
+  if (!context) return;
+  if (context.theme) document.documentElement.style.colorScheme = context.theme;
+  for (const [name, value] of Object.entries(context.styles?.variables || {})) if (value) document.documentElement.style.setProperty(name, value);
+}
+addEventListener('message', ({ source, data }) => {
+  if (source !== parent || data?.jsonrpc !== '2.0') return;
+  if (data.method) {
+    if (data.method === 'ui/notifications/host-context-changed') applyTheme(data.params);
+    if (data.id !== undefined) post({ id: data.id, result: {} });
+    return;
+  }
+  const call = waiting.get(data.id);
+  waiting.delete(data.id);
+  if (data.error) call?.reject(new Error(data.error.message));
+  else call?.resolve(data.result);
+});
+
+let state;
+async function act(action, data = {}) {
+  const result = await request('tools/call', { name: 'page_action', arguments: { action, data } });
+  if (result.isError) throw new Error(result.content?.[0]?.text || 'Gagal tanpa keterangan.');
+  state = result.structuredContent.state;
+  return result.structuredContent;
+}
+
+// ---------- Pembantu tampilan ----------
+// Semua teks masuk lewat textContent, jadi nama model dari penyedia tidak bisa menjadi HTML.
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
+    else if (key in node && key !== 'list') node[key] = value;
+    else node.setAttribute(key, value);
+  }
+  node.append(...children.filter((c) => c !== null && c !== undefined && c !== false));
+  return node;
+}
+const option = (value, label, selected) => el('option', { value, selected }, label);
+
+// Menjalankan tombol: mengunci tombolnya selama bekerja dan menampilkan galat di dekatnya.
+async function busy(button, output, work) {
+  button.disabled = true;
+  output.className = 'soft';
+  output.textContent = 'Sebentar…';
+  try { await work(); } catch (e) { output.className = 'bad'; output.textContent = e.message; } finally { button.disabled = false; }
+}
+
+// Pemberitahuan singkat setelah berhasil, karena formulirnya sudah tertutup.
+let toastTimer;
+function toast(text) {
+  const box = document.getElementById('toast');
+  box.textContent = text;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { box.textContent = ''; }, 3500);
+}
+
+// Halaman ini tidak boleh membuka jendela sendiri, jadi tautan dibuka oleh Antigravity.
+let canOpenLinks = false;
+const link = (text, url) => (canOpenLinks
+  ? el('button', { type: 'button', className: 'link', onclick: () => request('ui/open-link', { url }).then((r) => { if (r?.isError) throw 0; }).catch(() => toast(`Buka sendiri: ${url}`)) }, text)
+  : el('span', {}, `${text}: `, el('span', { style: 'user-select:all' }, url)));
+
+const count = (n) => n.toLocaleString('id-ID');
+const short = (n) => (n >= 1e6 ? `${(n / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 })} juta` : n >= 1000 ? `${count(Math.round(n / 1000))} ribu` : count(n));
+
+// Tombol hapus bertanya dulu di tempat yang sama, karena jendela konfirmasi bawaan diblokir di dalam Antigravity.
+function removeButton(name, question, output, work) {
+  const box = el('span', { className: 'actions' });
+  const start = el('button', { className: 'quiet', 'aria-label': `Hapus ${name}`, onclick: () => {
+    const yes = el('button', { className: 'danger', onclick: () => busy(yes, output, async () => { await work(); render(); }) }, 'Ya, hapus');
+    box.replaceChildren(el('span', { className: 'small' }, question), yes, el('button', { onclick: () => { box.replaceChildren(start); output.textContent = ''; start.focus(); } }, 'Batal'));
+    yes.focus();
+  } }, 'Hapus');
+  box.append(start);
+  return box;
+}
+
+let editing = null; // { kind: 'provider' | 'model' | 'pick', id }
+let openForm = null; // formulir yang sedang diisi, dipakai lagi saat halaman digambar ulang supaya isinya tidak hilang
+// Esc menutup formulir, kecuali sudah ada isian yang bisa hilang.
+let touched = false;
+addEventListener('input', (e) => { if (openForm?.contains(e.target) && e.target.type !== 'search') touched = true; });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && openForm && !touched) edit(null); });
+function edit(kind, id = '') {
+  editing = kind && { kind, id };
+  openForm = null;
+  touched = false;
+  render();
+  openForm?.scrollIntoView({ block: 'nearest' });
+  (openForm?.querySelector('.choices button') || openForm?.querySelector('input[type=search]') || openForm?.querySelector('select, input'))?.focus({ preventScroll: true });
+}
+
+// ---------- Penyedia ----------
+const USAGE = 'https://chatgpt.com/settings/usage';
+const FORMATS = { 'openai-chat': 'OpenAI Chat Completions', 'openai-responses': 'OpenAI Responses', anthropic: 'Anthropic Messages' };
+// Nama: [format, alamat, halaman untuk membuat API key]. Tanpa halaman berarti berjalan di komputer ini.
+const PRESETS = {
+  OpenAI: ['openai-responses', 'https://api.openai.com/v1', 'https://platform.openai.com/api-keys'],
+  Anthropic: ['anthropic', 'https://api.anthropic.com', 'https://platform.claude.com/settings/keys'],
+  'Google Gemini': ['openai-chat', 'https://generativelanguage.googleapis.com/v1beta/openai', 'https://aistudio.google.com/apikey'],
+  OpenRouter: ['openai-chat', 'https://openrouter.ai/api/v1', 'https://openrouter.ai/settings/keys'],
+  DeepSeek: ['openai-chat', 'https://api.deepseek.com/v1', 'https://platform.deepseek.com/api_keys'],
+  Groq: ['openai-chat', 'https://api.groq.com/openai/v1', 'https://console.groq.com/keys'],
+  Mistral: ['openai-chat', 'https://api.mistral.ai/v1', 'https://console.mistral.ai/api-keys'],
+  xAI: ['openai-chat', 'https://api.x.ai/v1', 'https://console.x.ai'],
+  'Moonshot (Kimi)': ['openai-chat', 'https://api.moonshot.ai/v1', 'https://platform.kimi.ai/console/api-keys'],
+  'Together AI': ['openai-chat', 'https://api.together.xyz/v1', 'https://api.together.ai/settings/api-keys'],
+  Ollama: ['openai-chat', 'http://127.0.0.1:11434/v1'],
+  'LM Studio': ['openai-chat', 'http://127.0.0.1:1234/v1'],
+};
+
+// Login lewat halaman resmi ChatGPT di browser. Halaman ini tidak pernah melihat kata sandi atau tokennya.
+function chatgptForm() {
+  const output = el('p', { role: 'status' });
+  const start = el('button', { type: 'button', className: 'gpt' }, 'Continue with ChatGPT');
+  const cancel = el('button', { type: 'button', onclick: () => { edit(null); act('cancelLogin').catch(() => {}); } }, 'Batal');
+  const text = el('p', { className: 'soft' }, 'Masuk dengan akun ChatGPT Anda sendiri, tanpa API key. Pemakaiannya memotong jatah paket atau kredit ChatGPT Anda.');
+  const actions = el('div', { className: 'actions' }, start, cancel);
+  const title = el('h3', {}, 'Pakai paket ChatGPT');
+  const form = el('form', { onsubmit: (e) => e.preventDefault() }, title, text, output, actions);
+  start.onclick = () => busy(start, output, async () => {
+    await act('startLogin');
+    output.replaceChildren('Selesaikan login di browser. Tidak terbuka? ', link('Buka halaman login', state.login.url));
+    while (state.login && !state.login.done && !state.login.error) {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      if (!form.isConnected) return;
+      await act('state');
+    }
+    if (!state.login) return;
+    if (state.login.error) throw new Error(state.login.error);
+    const { id, email } = state.providers.find((p) => p.type === 'chatgpt');
+    delete catalog[id];
+    const next = () => (state.models.some((m) => m.providerId === id) ? edit(null) : edit('pick', id));
+    if (!state.login.first) { toast(`Masuk sebagai ${email || 'akun ChatGPT Anda'}.`); return next(); }
+    // Pemberitahuan sekali saja, sesuai pedoman OpenAI.
+    title.textContent = 'Anda memakai paket ChatGPT Anda';
+    text.replaceChildren(`Masuk sebagai ${email || 'akun ChatGPT Anda'}. Permintaan ke model ChatGPT memotong jatah paket ini. `, link('Kelola pemakaian', USAGE));
+    output.textContent = '';
+    const ok = el('button', { type: 'button', className: 'main', onclick: next }, 'Mengerti, pilih model');
+    actions.replaceChildren(ok);
+    ok.focus();
+  });
+  return form;
+}
+
+function providerForm(p) {
+  if (p?.type === 'chatgpt') return chatgptForm();
+  const name = el('input', { value: p?.name || '', required: true });
+  const type = el('select', {}, ...Object.entries(FORMATS).map(([k, v]) => option(k, v, k === p?.type)));
+  const baseUrl = el('input', { value: p?.baseUrl || '', required: true, placeholder: 'https://…/v1', spellcheck: false });
+  const apiKey = el('input', { type: 'password', autocomplete: 'off', spellcheck: false });
+  const reveal = el('button', { type: 'button', 'aria-pressed': 'false', onclick: () => {
+    const show = apiKey.type === 'password';
+    apiKey.type = show ? 'text' : 'password';
+    reveal.textContent = show ? 'Sembunyikan' : 'Lihat';
+    reveal.setAttribute('aria-pressed', show);
+  } }, 'Lihat');
+  const clearKey = el('input', { type: 'checkbox', onchange: () => { apiKey.disabled = clearKey.checked; } });
+  const keyHelp = el('span', { className: 'small' });
+  // Layanan yang sudah dikenal cukup diisi API key-nya, jadi bagian ini dilipat. Penyedia custom selalu melihatnya.
+  const fold = el('summary', { hidden: Boolean(p) }, 'Nama, alamat, dan format');
+  const connection = el('details', { open: Boolean(p) }, fold,
+    el('div', {}, el('div', { className: 'pair' }, el('label', {}, 'Nama', name), el('label', {}, 'Format API', type)), el('label', {}, 'Alamat', baseUrl)));
+  for (const field of [name, baseUrl]) field.addEventListener('invalid', () => { connection.open = true; });
+  const output = el('p', { role: 'status' });
+  const submit = el('button', { className: 'main', type: 'submit' }, p ? 'Cek dan simpan' : 'Sambungkan');
+  const anyway = el('button', { type: 'button', hidden: true, onclick: () => busy(anyway, output, () => store()) }, 'Simpan tanpa dicek');
+  const fields = el('div', { hidden: !p }, connection,
+    el('div', { className: 'field' }, el('label', { htmlFor: 'kunci' }, 'API key'), el('div', { className: 'with' }, apiKey, reveal), keyHelp),
+    p?.hasKey && el('label', { className: 'check' }, clearKey, 'Hapus API key yang tersimpan'));
+  apiKey.id = 'kunci';
+  if (p?.hasKey) apiKey.placeholder = 'Sudah tersimpan. Isi hanya kalau mau diganti.';
+
+  const choose = (key, button) => {
+    for (const b of choices.children) b.setAttribute('aria-pressed', b === button);
+    const [format, url, keyPage] = PRESETS[key] || ['openai-chat', ''];
+    [name.value, type.value, baseUrl.value] = [PRESETS[key] ? key : '', format, url];
+    apiKey.placeholder = keyPage ? 'Tempel API key di sini' : 'Kosongkan kalau tidak perlu';
+    keyHelp.replaceChildren(...(keyPage ? ['Belum punya? ', link(`Buat API key di ${new URL(keyPage).host}`, keyPage)] : PRESETS[key] ? [`Pastikan ${key} sedang berjalan di komputer ini.`] : []));
+    connection.open = fold.hidden = !PRESETS[key];
+    fields.hidden = submit.hidden = false;
+    anyway.hidden = true;
+    output.textContent = '';
+    (PRESETS[key] ? apiKey : name).focus();
+  };
+  const choice = (key) => {
+    const button = el('button', { type: 'button', 'aria-pressed': 'false', onclick: () => choose(key, button) }, key);
+    return button;
+  };
+  // Penyedia custom yang sudah disimpan ikut tampil dengan nama yang diisi pengguna, dan membuka setelannya.
+  const saved = state.providers.filter((x) => !PRESETS[x.name] && x.type !== 'chatgpt').map((x) => el('button', { type: 'button', onclick: () => edit('provider', x.id) }, x.name));
+  const choices = el('div', { className: 'choices' }, el('button', { type: 'button', onclick: () => edit('chatgpt') }, 'Paket ChatGPT'), ...Object.keys(PRESETS).map(choice), ...saved, choice('Tambah custom'));
+  submit.hidden = !p;
+
+  const values = () => ({ id: p?.id, name: name.value, type: type.value, baseUrl: baseUrl.value, apiKey: clearKey.checked ? '' : apiKey.value, clearKey: clearKey.checked });
+  const store = async (models) => {
+    const { id } = await act('saveProvider', values());
+    if (models) catalog[id] = models; else delete catalog[id];
+    toast(`${name.value} tersimpan.`);
+    if (p) edit(null);
+    else edit('pick', id); // penyedia baru: langsung tampilkan modelnya
+  };
+  return el('form', { onsubmit: (e) => {
+    e.preventDefault();
+    anyway.hidden = true;
+    busy(submit, output, async () => {
+      let found;
+      try { found = await act('tryProvider', values()); } catch (error) { anyway.hidden = false; throw error; }
+      await store(found.models);
+    });
+  } },
+  el('h3', {}, p ? `Ubah ${p.name}` : 'Pilih penyedia'),
+  !p && choices, fields, output,
+  el('div', { className: 'actions' }, submit, anyway, el('button', { type: 'button', onclick: () => edit(null) }, 'Batal')));
+}
+
+function providerRow(p) {
+  const output = el('p', { className: 'result', role: 'status' });
+  const used = state.models.filter((m) => m.providerId === p.id).length;
+  const check = el('button', { onclick: () => busy(check, output, async () => {
+    const { models } = await act('fetchModels', { id: p.id });
+    output.className = 'result good';
+    output.textContent = `Tersambung. ${count(models.length)} model tersedia.`;
+  }) }, 'Cek sambungan');
+  const plan = p.type === 'chatgpt';
+  const leave = plan && p.hasKey && el('button', { className: 'quiet', onclick: () => busy(leave, output, async () => {
+    const { revoked } = await act('logout');
+    render();
+    toast(revoked ? 'Sudah keluar dari ChatGPT.' : 'Sudah keluar di komputer ini, tetapi izinnya belum dicabut. Cabut di setelan ChatGPT.');
+  }) }, 'Keluar');
+  return el('div', { className: 'row plain' },
+    el('div', { className: 'body' }, el('strong', {}, p.name),
+      el('p', { className: 'soft small' }, plan ? p.email || 'Belum masuk' : p.baseUrl, plan && p.hasKey && ' · ', plan && p.hasKey && link('Kelola pemakaian', USAGE)),
+      el('div', { className: 'tags' }, ...[plan ? 'Paket ChatGPT' : FORMATS[p.type], plan ? (p.hasKey ? 'Sudah masuk' : 'Belum masuk') : p.hasKey ? 'API key tersimpan' : 'Tanpa API key', `${used} model dipakai`].map((t) => el('span', { className: 'tag' }, t)))),
+    el('div', { className: 'actions' }, (!plan || p.hasKey) && check, leave || el('button', { className: plan ? 'main' : 'quiet', 'aria-label': `${plan ? 'Masuk ke' : 'Ubah'} ${p.name}`, onclick: () => edit(plan ? 'chatgpt' : 'provider', p.id) }, plan ? 'Masuk' : 'Ubah'),
+      removeButton(p.name, used ? `Hapus beserta ${used} modelnya?` : 'Hapus penyedia ini?', output, () => act('deleteProvider', { id: p.id, withModels: true }))),
+    output);
+}
+
+// ---------- Model ----------
+const LEVELS = { low: 'Low', medium: 'Medium', high: 'High', xhigh: 'Extra High', max: 'Max' };
+const DEFAULTS = { context: 200000, maxOutput: 32000 };
+// Percakapan sangat panjang membuat tiap permintaan mahal, jadi isian otomatis dibatasi. Pengguna tetap bisa menaikkannya.
+const AUTO = { context: 500000, maxOutput: 64000 };
+const sizes = (f) => ({
+  context: Math.max(16000, Math.min(f?.context || DEFAULTS.context, AUTO.context)),
+  maxOutput: Math.max(1000, Math.min(f?.maxOutput || DEFAULTS.maxOutput, AUTO.maxOutput)),
+});
+const levelBoxes = (checked) => Object.entries(LEVELS).map(([value, text]) => el('label', { className: 'check' }, el('input', { type: 'checkbox', value, checked: checked.includes(value) }), text));
+const checkedLevels = (boxes) => boxes.map((l) => l.firstChild).filter((i) => i.checked).map((i) => i.value);
+
+const catalog = {}; // daftar model tiap penyedia yang sudah diambil
+async function fetchCatalog(id) { return (catalog[id] = (await act('fetchModels', { id })).models); }
+
+function modelForm(m) {
+  const provider = el('select', { onchange: () => fillNames() }, ...state.providers.map((p) => option(p.id, p.name, p.id === m?.providerId)));
+  const names = el('datalist', { id: 'names' });
+  const model = el('input', { value: m?.model || '', required: true, list: 'names', spellcheck: false, placeholder: 'Persis seperti di penyedianya' });
+  const label = el('input', { value: m?.label || '', required: true, placeholder: 'Misalnya GPT-6 Astra' });
+  const found = el('span', { className: 'soft small', role: 'status' });
+  const levels = levelBoxes(m?.efforts || []);
+  const vision = el('input', { type: 'checkbox', checked: Boolean(m?.vision) });
+  const context = el('input', { type: 'number', min: 16000, step: 1000, value: m?.context || DEFAULTS.context, required: true });
+  const maxOutput = el('input', { type: 'number', min: 1000, step: 1000, value: m?.maxOutput || DEFAULTS.maxOutput, required: true });
+  context.step = maxOutput.step = 'any';
+  const fillNames = () => {
+    const list = catalog[provider.value] || [];
+    names.replaceChildren(...list.map((f) => option(f.id, f.label || f.id)));
+    found.textContent = list.length ? `${count(list.length)} model ditemukan. Ketik sebagian namanya untuk memilih.` : 'Ambil daftarnya, lalu pilih saat mengetik ID model.';
+  };
+  model.addEventListener('change', () => {
+    const f = catalog[provider.value]?.find((x) => x.id === model.value);
+    if (!label.value) label.value = f?.label || model.value.split('/').pop();
+    if (!f || m) return; // model yang sudah disetel tidak ditimpa
+    vision.checked = Boolean(f.vision);
+    if (f.efforts) for (const l of levels) l.firstChild.checked = f.efforts.includes(l.firstChild.value);
+    ({ context: context.value, maxOutput: maxOutput.value } = sizes(f));
+    kind.value = f.image ? 'image' : 'chat';
+    kind.onchange();
+  });
+  const fetchButton = el('button', { type: 'button', onclick: () => busy(fetchButton, found, async () => { await fetchCatalog(provider.value); found.className = 'soft small'; fillNames(); }) }, 'Ambil daftar');
+  // Mencoba tiap kemampuan satu per satu lewat permintaan sungguhan, supaya tidak perlu menebak.
+  const detected = el('span', { className: 'soft small', role: 'status' }, 'Centang hanya yang didukung modelnya, atau deteksi otomatis. Deteksi mengirim 6 permintaan kecil.');
+  let stopped = false;
+  const stop = el('button', { type: 'button', hidden: true, onclick: () => { stopped = true; stop.disabled = true; } }, 'Berhenti');
+  const detect = el('button', { type: 'button', onclick: async () => {
+    if (!model.value.trim()) { model.reportValidity(); return; }
+    stopped = stop.disabled = false;
+    stop.hidden = !(detect.disabled = submit.disabled = true);
+    const tries = [...levels.map((l) => [l.firstChild, l.firstChild.value, LEVELS[l.firstChild.value]]), [vision, 'vision', 'membaca gambar']];
+    const target = { providerId: provider.value, model: model.value, maxOutput: maxOutput.value };
+    const works = [];
+    let tried = 0;
+    try {
+      for (const [box, what, name] of tries) {
+        if (stopped || !detect.isConnected) break;
+        detected.className = 'soft small';
+        detected.textContent = `Mencoba ${name}… ${tried + 1} dari ${tries.length}`;
+        box.checked = (await act('probeModel', { ...target, what })).supported;
+        touched = true;
+        tried++;
+        if (box.checked) works.push(name);
+      }
+      const all = levels.every((l) => l.firstChild.checked) && tried >= levels.length;
+      detected.textContent = `${stopped ? `Dihentikan setelah ${tried} percobaan. ` : ''}${works.length ? `Diterima: ${works.join(', ')}.` : 'Tidak ada yang diterima.'}${all ? ' Semua tingkat diterima; sebagian penyedia mengabaikan setelan ini, jadi cocokkan dengan keterangan modelnya.' : ''}`;
+    } catch (e) {
+      detected.className = 'bad small';
+      detected.textContent = `Deteksi berhenti setelah ${tried} percobaan. ${e.message}`;
+    } finally { stop.hidden = true; detect.disabled = submit.disabled = false; }
+  } }, 'Deteksi otomatis');
+  const chatOnly = el('div', { hidden: Boolean(m?.image), style: 'display:grid;gap:14px' },
+    el('fieldset', {}, el('legend', {}, 'Tingkat berpikir'), el('div', {}, ...levels), el('label', { className: 'check' }, vision, 'Bisa membaca gambar'), el('div', { className: 'actions' }, detect, stop), detected),
+    el('div', { className: 'pair' }, el('label', {}, 'Konteks (token)', context), el('label', {}, 'Panjang jawaban maksimal (token)', maxOutput)));
+  const kind = el('select', {}, option('chat', 'Chat'), option('image', 'Pembuat gambar', m?.image));
+  kind.onchange = () => { chatOnly.hidden = kind.value === 'image'; };
+  const output = el('span', { role: 'status' });
+  const submit = el('button', { className: 'main', type: 'submit' }, 'Simpan model');
+  fillNames();
+  return el('form', { onsubmit: (e) => {
+    e.preventDefault();
+    busy(submit, output, async () => {
+      await act('saveModel', {
+        id: m?.id, providerId: provider.value, model: model.value, label: label.value, image: kind.value === 'image', vision: vision.checked,
+        efforts: checkedLevels(levels), context: context.value, maxOutput: maxOutput.value,
+      });
+      if (m) delete results[m.id];
+      toast(`${label.value} tersimpan.`);
+      edit(null);
+    });
+  } },
+  el('h3', {}, m ? `Ubah ${m.label}` : 'Model baru'),
+  el('div', { className: 'pair' }, el('label', {}, 'Penyedia', provider), el('label', {}, 'Jenis', kind)),
+  el('label', {}, 'ID model', el('div', { className: 'with' }, model, fetchButton), names, found),
+  el('label', {}, 'Nama di menu', label),
+  chatOnly,
+  el('div', { className: 'actions' }, submit, el('button', { type: 'button', onclick: () => edit(null) }, 'Batal'), output));
+}
+
+// Memilih banyak model sekaligus dari daftar penyedianya.
+function pickForm(providerId) {
+  const chosen = new Map();
+  const provider = el('select', { onchange: () => { chosen.clear(); search.value = ''; load(); } }, ...state.providers.map((p) => option(p.id, p.name, p.id === providerId)));
+  const search = el('input', { type: 'search', placeholder: 'Cari nama model', 'aria-label': 'Cari nama model', oninput: () => show() });
+  const list = el('div', { className: 'pick', hidden: true });
+  const note = el('span', { className: 'soft small', role: 'status' });
+  const levels = levelBoxes(['high', 'medium']);
+  const output = el('span', { role: 'status' });
+  const submit = el('button', { className: 'main', type: 'submit' });
+  const levelsFor = (f) => (f.image || f.reasoning === false ? [] : checkedLevels(levels).filter((e) => (f.efforts ? f.efforts.includes(e) : f.reasoning)));
+  const total = () => {
+    const slots = [...chosen.values()].reduce((n, f) => n + (levelsFor(f).length || 1), 0);
+    submit.textContent = chosen.size ? `Tambahkan ${chosen.size} model` : 'Tambahkan';
+    submit.disabled = !chosen.size || state.used + slots > state.limit;
+    output.className = state.used + slots > state.limit ? 'bad' : 'soft';
+    output.textContent = chosen.size ? state.used + slots > state.limit ? `Terlalu banyak: ${state.used + slots} dari ${state.limit} tempat. Kurangi model atau tingkat berpikirnya.` : `Memakai ${state.used + slots} dari ${state.limit} tempat` : '';
+  };
+  const show = () => {
+    const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const owned = new Set(state.models.filter((m) => m.providerId === provider.value).map((m) => m.model));
+    const matches = (catalog[provider.value] || []).filter((f) => words.every((w) => `${f.id} ${f.label || ''}`.toLowerCase().includes(w)));
+    list.hidden = false;
+    list.replaceChildren(...matches.slice(0, 200).map((f) => {
+      const box = el('input', { type: 'checkbox', checked: chosen.has(f.id) || owned.has(f.id), disabled: owned.has(f.id), onchange: () => { box.checked ? chosen.set(f.id, f) : chosen.delete(f.id); total(); } });
+      const tags = [owned.has(f.id) && 'Sudah ditambahkan', f.image && 'Pembuat gambar', f.vision && 'Baca gambar', f.efforts?.some((e) => LEVELS[e]) && 'Tingkat berpikir', f.context && `Konteks ${short(f.context)}`, f.tools === false && !f.image && 'Tidak bisa memakai alat'].filter(Boolean);
+      return el('label', {}, box, el('span', {}, f.label || f.id, f.label && f.label !== f.id && el('span', { className: 'soft small', style: 'display:block' }, f.id), el('span', { className: 'tags' }, ...tags.map((t) => el('span', { className: 'tag' }, t)))));
+    }));
+    if (!matches.length) list.append(el('p', { className: 'soft empty' }, 'Tidak ada model yang cocok.'));
+    note.className = 'soft small';
+    note.textContent = matches.length > 200 ? `Menampilkan 200 dari ${count(matches.length)} model. Ketik namanya untuk mempersempit.` : `${count(matches.length)} model`;
+    total();
+  };
+  const fix = el('button', { type: 'button', hidden: true, onclick: () => edit('provider', provider.value) }, 'Ubah penyedia');
+  const load = () => busy(provider, note, async () => {
+    list.hidden = fix.hidden = true;
+    total();
+    try { if (!catalog[provider.value]) await fetchCatalog(provider.value); } catch (e) { fix.hidden = false; throw e; }
+    show();
+  });
+  const testAfter = el('input', { type: 'checkbox', checked: true });
+  for (const l of levels) l.firstChild.addEventListener('change', total);
+  load();
+  return el('form', { onsubmit: (e) => {
+    e.preventDefault();
+    busy(submit, output, async () => {
+      const before = new Set(state.models.map((m) => m.id));
+      await act('addModels', { providerId: provider.value, models: [...chosen.values()].map((f) => ({ model: f.id, label: f.label || f.id.split('/').pop(), image: f.image, vision: f.vision, efforts: levelsFor(f), ...sizes(f) })) });
+      const added = state.models.filter((m) => !before.has(m.id));
+      toast(`${added.length} model ditambahkan.`);
+      edit(null);
+      if (testAfter.checked) testMany(added.filter((m) => !m.image));
+    });
+  } },
+  el('h3', {}, 'Pilih model'),
+  el('div', { className: 'pair' }, el('label', {}, 'Penyedia', provider), el('label', {}, 'Cari', search)),
+  list, note, fix,
+  el('details', {}, el('summary', {}, 'Tingkat berpikir'), el('div', {}, el('fieldset', {}, el('div', {}, ...levels)), el('span', { className: 'soft small' }, 'Tiap tingkat menjadi satu pilihan di menu. Hanya dipasang pada model yang diketahui mendukungnya; yang lain bisa diatur lewat Ubah.'))),
+  el('label', { className: 'check' }, testAfter, 'Langsung uji model chat setelah ditambahkan (memakai sedikit token)'),
+  el('div', { className: 'actions' }, submit, el('button', { type: 'button', onclick: () => edit(null) }, 'Batal'), el('button', { type: 'button', className: 'quiet', onclick: () => edit('model') }, 'Isi manual'), output));
+}
+
+const results = {}; // hasil uji terakhir, supaya tidak hilang saat halaman digambar ulang
+const outputs = {}; // tempat menampilkan hasil uji tiap model
+function showResult(id) {
+  const [node, last] = [outputs[id], results[id]];
+  if (!node) return;
+  node.className = `result ${last ? (last.running ? 'soft' : last.ok ? 'good' : 'bad') : ''}`;
+  node.textContent = last?.text || '';
+}
+async function testOne(m) {
+  results[m.id] = { running: true, text: 'Sedang diuji…' };
+  showResult(m.id);
+  try { results[m.id] = { ok: true, text: (await act('testModel', { id: m.id })).message }; } catch (e) { results[m.id] = { text: e.message }; }
+  showResult(m.id);
+}
+
+// Bergantian, supaya tidak kena batas kecepatan penyedia. Tombol "Uji semua" menampilkan kemajuannya dan bisa menghentikannya.
+let testing = null; // { queue, done }
+let testAll = null;
+const showTesting = () => { if (testAll) testAll.textContent = testing ? `Berhenti (${testing.done + 1} dari ${testing.done + testing.queue.length})` : 'Uji semua'; };
+async function testMany(models) {
+  if (testing) { testing.queue.push(...models); return showTesting(); }
+  testing = { queue: [...models], done: 0 };
+  while (testing.queue.length) {
+    showTesting();
+    await testOne(testing.queue[0]);
+    testing.queue.shift();
+    testing.done++;
+  }
+  testing = null;
+  showTesting();
+}
+
+function modelRow(m) {
+  const output = outputs[m.id] = el('p', { role: 'status' });
+  showResult(m.id);
+  const used = state.usage.models[m.id];
+  const tags = [...m.efforts.map((e) => LEVELS[e]), m.image && 'Pembuat gambar', m.vision && 'Baca gambar', !m.image && `Konteks ${short(m.context)}`].filter(Boolean);
+  const testButton = el('button', { 'aria-label': `Uji ${m.label}`, onclick: async () => { testButton.disabled = true; await testOne(m); testButton.disabled = false; } }, 'Uji');
+  const toggle = el('input', { type: 'checkbox', role: 'switch', checked: !m.off, 'aria-label': `Tampilkan ${m.label} di menu`, title: 'Tampilkan di menu', onchange: () => busy(toggle, output, async () => {
+    try { await act('toggleModel', { id: m.id, on: toggle.checked }); } catch (e) { toggle.checked = !toggle.checked; throw e; }
+    render();
+  }) });
+  return el('div', { className: `row${m.off ? ' off' : ''}` }, toggle,
+    el('div', { className: 'body' }, el('strong', {}, m.label),
+      el('p', { className: 'soft small' }, [state.providers.find((p) => p.id === m.providerId)?.name, m.model].filter(Boolean).join(' · ')),
+      el('div', { className: 'tags' }, ...tags.map((t) => el('span', { className: 'tag' }, t))),
+      used && el('p', { className: 'soft small', style: 'margin-top:6px' }, `Bulan ini: ${count(used.requests)} permintaan, ${short(used.input)} token masuk, ${short(used.output)} token keluar`)),
+    el('div', { className: 'actions' }, testButton, el('button', { className: 'quiet', 'aria-label': `Ubah ${m.label}`, onclick: () => edit('model', m.id) }, 'Ubah'),
+      removeButton(m.label, 'Hapus model ini?', output, () => act('deleteModel', { id: m.id }))),
+    output);
+}
+
+// ---------- Peran, status, dan cadangan ----------
+// Orchestrator dan pelaksana dipilih di Settings > Models milik Antigravity, jadi tidak diulang di sini.
+function backgroundSection() {
+  const output = el('p', { role: 'status' });
+  const select = el('select', { 'aria-label': 'Model pekerjaan latar', onchange: () => busy(select, output, async () => { await act('setBackground', { name: select.value }); render(); toast('Model pekerjaan latar tersimpan.'); }) },
+    ...state.choices.map((c) => option(c.name, c.label, c.name === state.background)));
+  return el('section', { className: 'background' }, el('label', {}, 'Pekerjaan latar', select, el('span', { className: 'soft small' }, 'Judul chat dan pencarian web. Pilih yang cepat dan murah.')), output);
+}
+
+function statusBox() {
+  if (!state.active) return stepsBox();
+  const output = el('p', { role: 'status' });
+  const button = el('button', { onclick: () => busy(button, output, async () => { await act('deactivate'); render(); }) }, 'Matikan');
+  const wait = state.needsReopen || !state.running;
+  const [title, hint] = wait
+    ? ['Tutup lalu buka lagi Antigravity', 'Daftar model hanya dibaca saat Antigravity dibuka. Setelah itu, pilih model Anda di menu model.']
+    : ['Aktif', 'Model sudah ditimpa. Selama ini aktif, model bawaan akun Google tidak dipakai. Buka ulang Antigravity setiap kali Anda menambah atau mengubah model.'];
+  return el('div', { className: `card status ${wait ? 'wait' : 'on'}` }, el('div', {}, el('strong', { className: wait ? '' : 'good' }, title), el('p', { className: 'soft' }, hint), output), button);
+}
+
+// Langkah yang belum selesai membawa tombolnya sendiri, jadi pengguna baru tidak perlu mencari.
+function stepsBox() {
+  const output = el('p', { role: 'status' });
+  const done = [state.providers.length > 0, state.choices.length > 0, false];
+  const now = done.indexOf(false);
+  const steps = [
+    ['Sambungkan penyedia', 'Paket ChatGPT, layanan yang API key-nya Anda punya, atau Ollama dan LM Studio di komputer ini.', 'Pilih penyedia', () => edit('provider')],
+    ['Pilih model', 'Centang model yang ingin muncul di menu.', 'Pilih model', () => edit('pick', state.providers.at(-1).id)],
+    ['Aktifkan', state.needsReopen ? 'Setelah ini diaktifkan, Antigravity memakai model Anda.' : 'Antigravity masih memakai model bawaan akun Google.', 'Aktifkan', (e) => busy(e.target, output, async () => { await act('activate'); render(); document.querySelector('.status')?.scrollIntoView({ block: 'center' }); })],
+  ];
+  return el('ol', { className: 'card steps' }, ...steps.map(([title, hint, label, onclick], i) => el('li', { className: done[i] ? 'past' : i === now ? 'now' : 'soft' },
+    el('div', {}, el('strong', {}, title), i === now && el('p', { className: 'soft small' }, hint), i === 2 && output),
+    i === now && !editing && el('button', { className: 'main', onclick }, label))));
+}
+
+// Dibuat sekali saja, supaya teks yang sedang ditempel tidak hilang saat halaman digambar ulang.
+let backup;
+function backupSection() {
+  if (backup) return backup;
+  const area = el('textarea', { spellcheck: false, 'aria-label': 'Setelan untuk disalin atau ditempel', placeholder: 'Tempel setelan dari komputer lain di sini' });
+  const output = el('span', { role: 'status' });
+  const say = (text) => { output.className = 'good'; output.textContent = text; };
+  const copy = el('button', { onclick: () => busy(copy, output, async () => {
+    area.value = (await act('exportSettings')).text;
+    area.select();
+    let copied = false;
+    try { await navigator.clipboard.writeText(area.value); copied = true; } catch { copied = document.execCommand('copy'); }
+    say(copied ? 'Setelan sudah disalin.' : 'Setelan sudah dipilih. Tekan Ctrl+C untuk menyalin.');
+  }) }, 'Salin setelan');
+  const load = el('button', { onclick: () => busy(load, output, async () => {
+    const { added, skipped } = await act('importSettings', { text: area.value });
+    area.value = '';
+    render();
+    say(`${added} model ditambahkan${skipped ? `, ${skipped} sudah ada` : ''}.${state.providers.some((p) => !p.hasKey) ? ' Isi API key atau masuk di penyedia yang belum punya.' : ''}`);
+  }) }, 'Pakai setelan ini');
+  return (backup = el('section', {}, el('details', {}, el('summary', {}, 'Pindahkan setelan'),
+    el('div', {}, el('p', { className: 'soft' }, 'Salin daftar penyedia dan model ke komputer lain. API key dan login ChatGPT tidak ikut disalin.'), area, el('div', { className: 'actions' }, copy, load, output)))));
+}
+
+function render() {
+  const form = (kind, make) => {
+    if (editing?.kind !== kind) return null;
+    return (openForm ||= make());
+  };
+  const byId = (list) => list.find((x) => x.id === editing.id);
+  const { providers, models } = state;
+  testAll = models.filter((m) => !m.off).length > 1 && el('button', { onclick: () => {
+    if (testing) testing.queue.length = 1; // yang sedang berjalan diselesaikan dulu
+    else testMany(state.models.filter((m) => !m.off));
+    showTesting();
+  } });
+  showTesting();
+  const providerSection = (providers.length > 0 || ['provider', 'chatgpt'].includes(editing?.kind)) && el('section', {},
+    providers.length > 0 && el('div', { className: 'head' }, el('h2', {}, 'Penyedia'), el('button', { onclick: () => edit('provider') }, 'Tambah penyedia')),
+    form('provider', () => providerForm(byId(providers))) || form('chatgpt', chatgptForm),
+    providers.length > 0 && el('div', { className: 'card' }, ...providers.map(providerRow)));
+  const full = state.used / state.limit;
+  const modelSection = providers.length > 0 && (models.length > 0 || ['pick', 'model'].includes(editing?.kind)) && el('section', {},
+    models.length > 0 && el('div', { className: 'head' }, el('div', {}, el('h2', {}, 'Model'), el('p', { className: 'soft small' }, `${state.used} dari ${state.limit} tempat di menu terpakai`)),
+      el('div', { className: 'actions' }, testAll, el('button', { onclick: () => edit('pick', providers.at(-1).id) }, 'Tambah model'))),
+    full >= 0.6 && el('div', { className: 'meter' }, el('div', { style: `width:${Math.min(100, full * 100)}%` })),
+    form('pick', () => pickForm(editing.id)) || form('model', () => modelForm(byId(models))),
+    models.length > 0 && el('div', { className: 'card' }, ...models.map(modelRow)));
+  // Halaman digambar ulang seluruhnya, jadi fokus papan ketik dikembalikan ke tombol yang sama.
+  const focused = document.activeElement?.getAttribute('aria-label');
+  document.getElementById('app').replaceChildren(...[
+    el('header', { className: 'title' }, document.getElementById('logo').content.cloneNode(true),
+      el('div', {}, el('h1', {}, 'Gateway Timpa Model AGY'), el('p', { className: 'soft' }, 'Timpa model bawaan Google.'))),
+    statusBox(),
+    !state.active && state.needsReopen && el('p', { className: 'notice', role: 'status' }, 'Tutup lalu buka lagi Antigravity supaya model bawaannya kembali.'),
+    providerSection,
+    modelSection,
+    state.choices.length > 1 && backgroundSection(),
+    backupSection(),
+  ].filter(Boolean));
+  if (focused && document.activeElement === document.body) [...document.querySelectorAll('[aria-label]')].find((n) => n.getAttribute('aria-label') === focused)?.focus({ preventScroll: true });
+}
+
+(async () => {
+  try {
+    const host = await request('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'model-sendiri', version: '__VERSION__' }, appCapabilities: {} });
+    applyTheme(host.hostContext);
+    canOpenLinks = Boolean(host.hostCapabilities?.openLinks);
+    post({ method: 'ui/notifications/initialized', params: {} });
+    await act('state');
+    render();
+  } catch (e) {
+    document.getElementById('app').replaceChildren(el('p', { className: 'bad' }, e.message));
+  }
+})();
+</script>
+</body>
+</html>

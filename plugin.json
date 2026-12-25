@@ -1,0 +1,7 @@
+{
+  "name": "model-sendiri",
+  "version": "0.4.0",
+  "displayName": "Gateway Timpa Model AGY",
+  "description": "Tambahkan model dari penyedia pilihan Anda (paket ChatGPT, OpenAI, Anthropic, OpenRouter, Ollama, dan lainnya) ke menu model dan Orchestrator Antigravity.",
+  "logo": "assets/logo.png"
+}
